@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central de Chamados</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap masthead">
+      <h1>Central de Chamados</h1>
+      <button id="open-create">Abrir chamado</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="notice" class="message" role="status"></p>
+    <div class="workspace" id="workspace">
+      <section class="queue" aria-labelledby="queue">
+        <h2 id="queue" tabindex="-1">Fila de chamados</h2>
+        <form id="filter" class="filters" role="search" aria-label="Filtrar chamados">
+          <label class="search">Número ou assunto<input name="q" id="query" type="search" maxlength="100" autocomplete="off"></label>
+          <label>Nível<select id="level" name="level"><option value="">Todos</option><option value="1">N1</option><option value="2">N2</option><option value="3">N3</option></select></label>
+          <label>Status<select id="status" name="status"><option value="">Todos</option><option value="open">Aberto</option><option value="active">Em atendimento</option><option value="done">Concluído</option></select></label>
+          <button class="secondary" type="submit">Buscar</button>
+        </form>
+        <div class="metrics" aria-label="Filtrar por status">
+          <button type="button" data-status="open" aria-pressed="false">Abertos <strong id="open-count">—</strong></button>
+          <button type="button" data-status="active" aria-pressed="false">Em atendimento <strong id="active-count">—</strong></button>
+          <button type="button" data-status="done" aria-pressed="false">Concluídos <strong id="done-count">—</strong></button>
+        </div>
+        <p id="queue-message" class="message" role="status"></p>
+        <table aria-labelledby="queue">
+          <thead><tr>
+            <th scope="col" class="ticket-number">Nº</th>
+            <th scope="col">Assunto</th>
+            <th scope="col" class="desktop-meta">Nível</th>
+            <th scope="col" class="desktop-meta">Prioridade</th>
+            <th scope="col" class="desktop-meta">Status</th>
+            <th scope="col">Aberto em</th>
+          </tr></thead>
+          <tbody id="queue-list"></tbody>
+        </table>
+        <p id="empty" hidden>Nenhum chamado corresponde aos filtros.</p>
+        <button class="secondary" id="more" hidden>Carregar mais</button>
+      </section>
+      <aside id="ticket-panel" class="ticket-panel" aria-labelledby="ticket-title" hidden>
+        <div class="panel-head">
+          <h2 id="ticket-title" tabindex="-1">Chamado</h2>
+          <button class="secondary" type="button" id="close-ticket">Fechar ficha</button>
+        </div>
+        <p id="detail-message" class="message" role="status"></p>
+        <div id="ticket-content" hidden>
+          <div id="ticket-state" class="detail-state"></div>
+          <p id="ticket-description"></p>
+          <h3>Percurso de atendimento</h3>
+          <ol id="ticket-levels" class="levels"></ol>
+          <form id="transition" class="stack">
+            <fieldset id="action-choice" hidden>
+              <legend>Próxima ação</legend>
+              <label><input type="radio" name="mode" value="complete" checked> Concluir</label>
+              <label><input type="radio" name="mode" value="escalate"> Escalonar</label>
+            </fieldset>
+            <label id="note-label" hidden><span id="note-title"></span><textarea name="note" aria-describedby="ticket-error" rows="3" maxlength="500"></textarea></label>
+            <p role="alert" id="ticket-error"></p>
+            <button id="apply-action" hidden></button>
+          </form>
+          <h3>Histórico</h3>
+          <ul id="history" class="history"></ul>
+        </div>
+      </aside>
+    </div>
+    <dialog id="create-dialog" aria-labelledby="create-title">
+      <div class="panel-head"><h2 id="create-title">Novo chamado</h2><form method="dialog"><button class="secondary">Fechar</button></form></div>
+      <form id="create" class="stack">
+        <label>Título<input name="title" required minlength="3" maxlength="100"></label>
+        <label>Descrição<textarea name="description" required minlength="5" maxlength="2000" rows="4"></textarea></label>
+        <div class="filters">
+          <label>Nível inicial<select name="level"><option value="1">N1 · Triagem</option><option value="2">N2 · Suporte</option><option value="3">N3 · Especialista</option></select></label>
+          <label>Prioridade<select name="priority"><option value="normal">Normal</option><option value="high">Alta</option><option value="low">Baixa</option></select></label>
+        </div>
+        <p role="alert" id="create-error"></p>
+        <button>Criar chamado</button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

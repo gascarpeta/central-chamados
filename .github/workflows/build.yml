@@ -1,0 +1,42 @@
+name: Build and smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: dotnet build CentralChamados.slnx -c Release
+      - run: node --check src/CentralChamados.Web/wwwroot/app.js
+      - name: Test real API and SQLite
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          port=8093
+          export APP_URL="http://127.0.0.1:$port"
+          dotnet src/CentralChamados.Web/bin/Release/net10.0/CentralChamados.Web.dll \
+            --urls "$APP_URL" --DatabasePath "$tmp/tickets.db" \
+            --contentRoot "$PWD/src/CentralChamados.Web" > "$tmp/server.log" 2>&1 &
+          pid=$!
+          cleanup() {
+            status=$?
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            if [ "$status" -ne 0 ]; then cat "$tmp/server.log"; fi
+            rm -rf -- "$tmp"
+          }
+          trap cleanup EXIT
+          for delay in {1..40}; do
+            if curl -fsS "$APP_URL/health" > /dev/null 2>&1; then break; fi
+            sleep 0.25
+          done
+          curl -fsS "$APP_URL/health" > /dev/null
+          node --test tests/smoke.mjs
