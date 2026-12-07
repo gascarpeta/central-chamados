@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/CentralChamados.Domain/CentralChamados.Domain.csproj" />
+  <Project Path="src/CentralChamados.Application/CentralChamados.Application.csproj" />
+  <Project Path="src/CentralChamados.Infrastructure/CentralChamados.Infrastructure.csproj" />
+  <Project Path="src/CentralChamados.Web/CentralChamados.Web.csproj" />
+</Solution>
