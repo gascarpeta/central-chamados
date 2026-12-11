@@ -17,7 +17,7 @@ Abra [localhost:8091](http://localhost:8091). A opção SeedDemo cria três cham
 1. Abra um chamado com título, descrição, nível inicial e prioridade.
 2. Busque pelo número ou assunto, filtre por nível e status e abra a ficha no painel lateral. A coluna de abertura mostra a data e, para chamados abertos, o tempo desde que entraram na fila atual.
 3. Inicie o atendimento. Com o chamado em atendimento, escale para o próximo nível com uma justificativa ou conclua com a solução.
-4. Ao escalar, o chamado volta à fila como aberto. O N3 pode concluir o chamado. A ficha guarda o histórico de todas as transições.
+4. Ao escalar, o chamado volta à fila como aberto. Chamados em atendimento podem ser concluídos em N1, N2 ou N3. No N3, não há outro nível para escalonamento. A ficha guarda o histórico de todas as transições.
 
 ## Estrutura da solução
 
