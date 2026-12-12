@@ -36,4 +36,16 @@ Com o SDK .NET 10 e Node.js 22+, suba uma instância isolada da aplicação para
 dotnet run --project src/CentralChamados.Web -- --urls http://localhost:8093 --DatabasePath /caminho/absoluto/central-test.db
 ```
 
-Em outro terminal, rode `APP_URL=http://localhost:8093 node --test tests/smoke.mjs` no Bash. No PowerShell, defina `$env:APP_URL = 'http://localhost:8093'` e rode `node --test tests/smoke.mjs`. O GitHub Actions roda o teste com um SQLite temporário.
+No PowerShell, use este comando no primeiro terminal para gerar um caminho novo em cada execução:
+
+```powershell
+$db = Join-Path ([IO.Path]::GetTempPath()) ('central-chamados-test-' + [guid]::NewGuid().ToString('N') + '.db')
+dotnet run --project src/CentralChamados.Web -- --urls http://localhost:8093 --DatabasePath "$db"
+```
+
+Quando o servidor estiver pronto, abra outro terminal na raiz do projeto e execute o teste:
+
+- Bash: `APP_URL=http://localhost:8093 node --test tests/smoke.mjs`
+- PowerShell: defina `$env:APP_URL = 'http://localhost:8093'` e rode `node --test tests/smoke.mjs`.
+
+O GitHub Actions roda o teste com um SQLite temporário.
