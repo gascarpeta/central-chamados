@@ -84,4 +84,10 @@ test('busca por número e assunto combina com filtros e metadados de tempo', asy
   assert.ok(Date.parse(updated.items[0].statusSince) >= Date.parse(ticket.createdAt));
   const wrongLevel = JSON.parse(await call('/api/tickets?level=1&q=%23' + ticket.id));
   assert.equal(wrongLevel.items.length, 0);
+  await call('/api/tickets/' + ticket.id + '/transitions', 204, {
+    action: 'complete', version: updated.items[0].version, note: 'Conexão restaurada no N2'
+  });
+  const completed = JSON.parse(await call('/api/tickets/' + ticket.id));
+  assert.equal(completed.ticket.level, 2);
+  assert.equal(completed.ticket.status, 'done');
 });
