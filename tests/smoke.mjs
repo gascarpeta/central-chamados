@@ -20,8 +20,10 @@ test('chamado N1 percorre N2 e N3 e é concluído com histórico', async () => {
   });
   assert.equal(response.status, 201);
   const ticket = await response.json();
-  assert.equal(response.headers.get('location'), '/api/tickets/' + ticket.id);
-  const path = '/api/tickets/' + ticket.id;
+  const path = response.headers.get('location');
+  assert.equal(path, '/api/tickets/' + ticket.id);
+  const opened = JSON.parse(await call(path));
+  assert.deepEqual(opened.ticket, ticket);
   const action = (action, version, note, status = 204) =>
     call(path + '/transitions', status, { action, version, note });
   await action('xyz', 1, null, 400);
