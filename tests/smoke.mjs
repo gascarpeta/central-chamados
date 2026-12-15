@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 const url = process.env.APP_URL ?? 'http://localhost:8091';
 async function call(path, status = 200, body) {
@@ -51,17 +52,19 @@ test('chamado N1 percorre N2 e N3 e é concluído com histórico', async () => {
 });
 
 test('fila respeita o filtro e pagina sem repetir chamados', async () => {
+  const marker = randomUUID();
   for (let i = 0; i < 21; i++) {
     await call('/api/tickets', 201, {
-      title: 'Paginação ' + i, description: 'Registro sintético de fila', level: 2, priority: 'normal'
+      title: 'Paginação ' + marker + ' ' + i, description: 'Registro sintético de fila', level: 2, priority: 'normal'
     });
   }
-  const filter = '/api/tickets?level=2&status=open';
+  const filter = '/api/tickets?level=2&status=open&q=' + marker;
   const first = JSON.parse(await call(filter));
   assert.equal(first.items.length, 20);
   assert.equal(typeof first.next, 'number');
   const second = JSON.parse(await call(filter + '&before=' + first.next));
-  assert.ok(second.items.length >= 1);
+  assert.equal(second.items.length, 1);
+  assert.equal(second.next, null);
   const items = [...first.items, ...second.items];
   assert.ok(items.every((ticket) => ticket.level === 2 && ticket.status === 'open'));
   assert.equal(new Set(items.map((ticket) => ticket.id)).size, items.length);
