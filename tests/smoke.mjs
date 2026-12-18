@@ -46,6 +46,9 @@ test('chamado N1 percorre N2 e N3 e é concluído com histórico', async () => {
   assert.equal(result.ticket.status, 'done');
   assert.deepEqual(result.history.map((e) => e.action),
     ['create', 'start', 'escalate', 'start', 'escalate', 'start', 'complete']);
+  await action('start', result.ticket.version, null, 409);
+  await action('complete', result.ticket.version, 'Outra solução', 409);
+  assert.deepEqual(JSON.parse(await call(path)), result);
   const list = JSON.parse(await call('/api/tickets?level=3&status=done'));
   assert.ok(list.items.some((entry) => entry.id === ticket.id));
 });
