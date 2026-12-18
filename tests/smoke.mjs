@@ -85,3 +85,8 @@ test('busca por número e assunto combina com filtros e metadados de tempo', asy
   const wrongLevel = JSON.parse(await call('/api/tickets?level=1&q=%23' + ticket.id));
   assert.equal(wrongLevel.items.length, 0);
 });
+
+test('consulta de chamado inexistente informa o erro em português', async () => {
+  const result = JSON.parse(await call('/api/tickets/-1', 404));
+  assert.equal(result.error, 'Chamado não encontrado.');
+});
