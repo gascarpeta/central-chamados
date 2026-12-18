@@ -16,7 +16,7 @@ internal static class TicketEndpoints
             return Results.Ok(await store.ListAsync(level, status, query, before, ct));
         });
         group.MapGet("/{id:long}", async (long id, ITicketStore store, CancellationToken ct) =>
-            await store.GetAsync(id, ct) is { } ticket ? Results.Ok(ticket) : Results.NotFound());
+            await store.GetAsync(id, ct) is { } ticket ? Results.Ok(ticket) : Results.NotFound(new { error = "Chamado não encontrado." }));
         group.MapPost("", async (CreateTicket input, ITicketStore store, CancellationToken ct) =>
         {
             var title = input.Title?.Trim() ?? "";
